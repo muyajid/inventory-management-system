@@ -1,0 +1,77 @@
+import { Router } from "express";
+import { authMiddleware } from "../middlewares/auth.middleware";
+import { adminMiddleware } from "../middlewares/admin.middleware";
+import { uploadImage } from "../middlewares/multer.middleware";
+import {
+  createCategory,
+  createLocation,
+  getCategorys,
+  getLocations,
+  getItems,
+  createItem,
+  getItem,
+  createUnit,
+  updateItem,
+  updateCategory,
+  updateLocation,
+  updateItemAvalible,
+  updateUnit,
+} from "../controllers/inventory.controller";
+import { validateDTO } from "../middlewares/validation.middleware";
+import {
+  categorySchema,
+  itemSchema,
+  locationSchema,
+  putItemAvalibleSchema,
+  unitStatusSchema,
+  updateItemSchema,
+} from "../dtos/inventory.dtos";
+
+const route = Router();
+
+route.use(authMiddleware);
+
+route.get("/item", getItems);
+route.get("/item/:itemId", getItem);
+
+route.get("/category", getCategorys);
+route.get("/location", getLocations);
+
+route.use(adminMiddleware);
+
+route.post("/category", validateDTO(categorySchema), createCategory);
+route.patch(
+  "/category/:categoryId",
+  validateDTO(categorySchema),
+  updateCategory,
+);
+
+route.post("/location", validateDTO(locationSchema), createLocation);
+route.patch(
+  "/location/:locationId",
+  validateDTO(locationSchema),
+  updateLocation,
+);
+
+route.post(
+  "/item",
+  uploadImage.single("image"),
+  validateDTO(itemSchema),
+  createItem,
+);
+route.patch(
+  "/item/:itemId",
+  uploadImage.single("image"),
+  validateDTO(updateItemSchema),
+  updateItem,
+);
+route.patch(
+  "/item/availability/:itemId",
+  validateDTO(putItemAvalibleSchema),
+  updateItemAvalible,
+);
+
+route.post("/unit/:itemId", createUnit);
+route.patch("/unit/:unitId", validateDTO(unitStatusSchema), updateUnit);
+
+export default route;

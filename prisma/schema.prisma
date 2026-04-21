@@ -27,4 +27,141 @@ model User {
   role       UserRole @default(user)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  Loan Loan[]
+
+  Notifications Notifications[]
+
+  DamageReport DamageReport[]
+}
+
+model Item {
+  id          String   @id @default(uuid())
+  itemCode    String   @unique
+  name        String
+  description String
+  imageId     String   @unique
+  categoryId  String
+  locationId  String
+  isAvalible  Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  image    Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  Items_Units Items_Units[]
+}
+
+model Image {
+  id            String   @id @default(nanoid())
+  imageUrl      String
+  imagePublicId String
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  Items Item?
+}
+
+model Category {
+  id           String   @id @default(nanoid())
+  categoryName String   @unique
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  Items Item[]
+}
+
+model Location {
+  id           String   @id @default(nanoid())
+  locationName String   @unique
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  Items Item[]
+}
+
+enum UnitStatus {
+  tersedia
+  dibooking
+  dipinjam
+  perbaikan
+}
+
+model Items_Units {
+  id           String     @id @default(nanoid())
+  itemId       String
+  itemUnitCode String     @unique
+  status       UnitStatus @default(tersedia)
+  sequence     Int        @default(1)
+  isAvalible   Boolean    @default(true)
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  Loan Loan[]
+
+  DamageReport DamageReport[]
+}
+
+enum LoanStatus {
+  pending
+  dipinjam
+  dikembalikan
+  ditolak
+}
+
+model Loan {
+  id           String     @id @default(uuid())
+  unitId       String
+  userId       String
+  loanCode     String     @unique
+  borrowedDate DateTime
+  returnDate   DateTime
+  purpose      String
+  status       LoanStatus @default(pending)
+  created_at   DateTime   @default(now())
+  updated_at   DateTime   @updatedAt
+
+  unit Items_Units @relation(fields: [unitId], references: [id])
+  user User        @relation(fields: [userId], references: [id])
+}
+
+enum NotifType {
+  inventaris
+  damage_report
+}
+
+model Notifications {
+  id          String    @id @default(nanoid())
+  user_id     String
+  title       String
+  description String
+  type        NotifType @default(inventaris)
+  status      Boolean
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+enum DamageReportStatus {
+  pending
+  diproses
+  selesai
+}
+
+model DamageReport {
+  id         String             @id @default(nanoid())
+  userId     String
+  itemUnitId String
+  title      String
+  status     DamageReportStatus @default(pending)
+  created_at DateTime           @default(now())
+  updated_at DateTime           @updatedAt
+
+  user User        @relation(fields: [userId], references: [id])
+  unit Items_Units @relation(fields: [itemUnitId], references: [id])
 }

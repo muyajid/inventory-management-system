@@ -1,6 +1,6 @@
 import Joi, { ObjectSchema } from "joi";
 
-export type Login = {
+export type LoginRequest = {
     username: string,
     password: string
 };
@@ -8,6 +8,11 @@ export type Login = {
 export type LoginResponse = {
   accesToken: string;
   role: "user" | "admin";
+};
+
+export type ResetPassRequest = {
+    passwordLama: string,
+    passwordBaru: string
 };
 
 export const loginSchema: ObjectSchema = Joi.object({
@@ -22,11 +27,6 @@ export const loginSchema: ObjectSchema = Joi.object({
         "any.required": "Password wajib diisi"
     })
 });
-
-export type ResetPassword = {
-    passwordLama: string,
-    passwordBaru: string
-};
 
 export const resetPasswordSchema: ObjectSchema = Joi.object({
     passwordLama: Joi.string().required().messages({
