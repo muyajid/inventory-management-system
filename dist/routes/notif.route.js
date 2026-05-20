@@ -1,0 +1,13 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const validation_middleware_1 = require("../middlewares/validation.middleware");
+const notif_dtos_1 = require("../dtos/notif.dtos");
+const notif_controller_1 = require("../controllers/notif.controller");
+const route = (0, express_1.Router)();
+route.use(auth_middleware_1.authMiddleware);
+route.post("/", (0, validation_middleware_1.validateDTO)(notif_dtos_1.fcmTokenSchema), notif_controller_1.createFCMToken);
+route.get("/", notif_controller_1.getNotif);
+route.patch("/:id", notif_controller_1.patchNotif);
+exports.default = route;
