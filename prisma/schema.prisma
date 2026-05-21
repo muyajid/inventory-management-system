@@ -9,7 +9,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -118,8 +118,8 @@ model Loan {
   unitId       String
   userId       String
   loanCode     String     @unique
-  borrowedDate DateTime   @db.Timestamptz()
-  returnDate   DateTime   @db.Timestamptz()
+  borrowedDate DateTime  
+  returnDate   DateTime  
   purpose      String
   status       LoanStatus @default(pending)
   created_at   DateTime   @default(now())
