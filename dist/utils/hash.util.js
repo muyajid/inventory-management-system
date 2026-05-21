@@ -13,17 +13,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.verifyHash = exports.hashPassword = void 0;
-const argon2_1 = __importDefault(require("argon2"));
+const bcrypt_1 = __importDefault(require("bcrypt"));
+const SALT_ROUNDS = 12;
 const hashPassword = (pw) => __awaiter(void 0, void 0, void 0, function* () {
-    return argon2_1.default.hash(pw, {
-        type: argon2_1.default.argon2d,
-        memoryCost: Math.pow(2, 15),
-        timeCost: 3,
-        parallelism: 1,
-    });
+    return bcrypt_1.default.hash(pw, SALT_ROUNDS);
 });
 exports.hashPassword = hashPassword;
 const verifyHash = (pwFromDb, pwFromPayload) => __awaiter(void 0, void 0, void 0, function* () {
-    return argon2_1.default.verify(pwFromDb, pwFromPayload);
+    return bcrypt_1.default.compare(pwFromPayload, pwFromDb);
 });
 exports.verifyHash = verifyHash;

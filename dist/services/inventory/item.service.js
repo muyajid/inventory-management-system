@@ -136,7 +136,7 @@ const getItemById = (id) => __awaiter(void 0, void 0, void 0, function* () {
                         isAvalible: true,
                     },
                     orderBy: {
-                        created_at: 'asc'
+                        itemUnitCode: 'asc'
                     },
                 },
                 _count: { select: { Items_Units: true } },
