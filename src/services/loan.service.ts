@@ -146,7 +146,6 @@ export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
     });
 
     if (role == "user") {
-      console.log("Oke oke");
       await sendNotifToAdmin({
         title: "Pengajuan Pinjaman Baru",
 
