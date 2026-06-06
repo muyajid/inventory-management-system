@@ -47,12 +47,14 @@ export const mapLoanDetail = (
   loan: any,
   role: "admin" | "user",
 ): LoanDetailRes => {
+  const actualReturnDate = loan.actualRetunDate;
   const base = {
     id: loan.id,
     status: getLoanStatus({ status: loan.status, returnDate: loan.returnDate }),
     loanCode: loan.loanCode,
     borrowedDate: formatDate(loan.borrowedDate),
     returnDate: formatDate(loan.returnDate),
+    actualReturnDate: actualReturnDate ? formatDate(actualReturnDate) : "-",
 
     unit: {
       id: loan.unit.id,

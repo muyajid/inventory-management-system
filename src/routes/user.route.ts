@@ -10,12 +10,11 @@ import { adminMiddleware } from "../middlewares/admin.middleware";
 
 const route = Router();
 
-route.post("/", createUser);
-
 route.use(authMiddleware);
 route.get("/profile", getProfileUser);
 
 route.use(adminMiddleware);
+route.post("/", createUser);
 route.delete("/:userId", deleteUser);
 route.get("/", getUsers);
 

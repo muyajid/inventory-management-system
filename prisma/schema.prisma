@@ -114,16 +114,18 @@ enum LoanStatus {
 }
 
 model Loan {
-  id           String     @id @default(uuid())
-  unitId       String
-  userId       String
-  loanCode     String     @unique
-  borrowedDate DateTime   @db.Timestamptz()
-  returnDate   DateTime   @db.Timestamptz()
-  purpose      String
-  status       LoanStatus @default(pending)
-  created_at   DateTime   @default(now())
-  updated_at   DateTime   @updatedAt
+  id              String     @id @default(uuid())
+  unitId          String
+  userId          String
+  loanCode        String     @unique
+  borrowedDate    DateTime   @db.Timestamptz()
+  returnDate      DateTime   @db.Timestamptz()
+  actualRetunDate DateTime?
+  purpose         String
+  status          LoanStatus @default(pending)
+  rejectionReason String?
+  created_at      DateTime   @default(now())
+  updated_at      DateTime   @updatedAt
 
   unit Items_Units @relation(fields: [unitId], references: [id])
   user User        @relation(fields: [userId], references: [id], onDelete: Cascade)

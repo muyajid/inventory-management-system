@@ -36,6 +36,7 @@ export type LoanRes = {
   borrowedDate: string;
   returnDate: string;
   status: LoanStatus;
+  rejectionReason?: string | null;
 };
 
 export type RejectLoanReq = {
@@ -61,6 +62,7 @@ export type LoanDetailRes = {
   loanCode: string;
   borrowedDate: string;
   returnDate: string;
+  actualReturnDate: string; 
   user?: UserRes;
   purpose?: string; 
   unit: UnitData;

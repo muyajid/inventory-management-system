@@ -22,7 +22,6 @@ import { sendNotifToAdmin, sendNotifToUser } from "./notif.service";
 export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
   try {
     const now = new Date();
-
     const borrowedDate = new Date(payload.borrowedDate);
     const returnDate = new Date(payload.returnDate);
 
@@ -39,14 +38,12 @@ export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
     }
 
     const { role, ...anotherData } = payload;
-    console.log(role);
 
     const isUserExist = await prisma.user.findUnique({
       where: {
         id: payload.userId,
       },
     });
-
     if (!isUserExist) throw createError("failed", 404, "User tidak ditemukan");
 
     const loanStatus: LoanStatus = role == "admin" ? "dipinjam" : "pending";
@@ -146,7 +143,6 @@ export const recordLoan = async (payload: LoanReq): Promise<LoanRes> => {
     });
 
     if (role == "user") {
-      console.log("Oke oke");
       await sendNotifToAdmin({
         title: "Pengajuan Pinjaman Baru",
 
@@ -190,6 +186,7 @@ export const getAllLoanRecord = async (userId?: string): Promise<LoanRes[]> => {
         borrowedDate: true,
         returnDate: true,
         status: true,
+        rejectionReason: true,
       },
       orderBy: {
         created_at: "desc",
@@ -290,12 +287,15 @@ export const rejectLoanById = async (
     if (!isLoanExist)
       throw createError("failed", 404, "Data peminjaman tidak ditemukan");
 
+    const reason = payload.reason || "Ditolak tanpa alasan";
+
     const rejectedLoan = await prisma.loan.update({
       where: {
         id: payload.loanId,
       },
       data: {
         status: "ditolak",
+        rejectionReason: reason,
       },
       select: {
         id: true,
@@ -304,8 +304,6 @@ export const rejectLoanById = async (
         user: { select: { id: true } },
       },
     });
-
-    const reason = payload.reason || "Ditolak tanpa alasan";
 
     sendNotifToUser({
       title: "Pengajuan Ditolak",
@@ -336,6 +334,7 @@ export const getLoanDetail = async (
         loanCode: true,
         borrowedDate: true,
         returnDate: true,
+        actualRetunDate: true,
         purpose: true,
 
         user: {
@@ -391,24 +390,16 @@ export const confirmReturnLoan = async (
       throw createError("failed", 400, "Peminjaman ini belum di konfirmasi");
     }
 
-    const confirmed = await prisma.$transaction(async (tx) => {
-      await tx.items_Units.update({
-        where: { id: isLoanExist.unitId },
-        data: {
-          status: "tersedia",
-        },
-      });
-
-      return await tx.loan.update({
-        where: { id: loanId },
-        data: {
-          status: "dikembalikan",
-        },
-        select: {
-          id: true,
-          loanCode: true,
-        },
-      });
+    const confirmed = await prisma.loan.update({
+      where: { id: loanId },
+      data: {
+        status: "dikembalikan",
+        actualRetunDate: new Date(),
+      },
+      select: {
+        id: true,
+        loanCode: true,
+      },
     });
     return {
       ...confirmed,

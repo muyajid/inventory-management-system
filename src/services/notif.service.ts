@@ -92,6 +92,7 @@ export const sendNotifToUser = async (payload: SendNotifReq): Promise<void> => {
         user_id: true,
       },
     });
+    console.log(`TOken user ${tokenData?.token}`)
 
     if (!tokenData) {
       logger.warn("No FCM token");
