@@ -1,0 +1,15 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const validation_middleware_1 = require("../middlewares/validation.middleware");
+const damage_report_dto_1 = require("../dtos/damage-report.dto");
+const damage_report_controller_1 = require("../controllers/damage-report.controller");
+const admin_middleware_1 = require("../middlewares/admin.middleware");
+const route = (0, express_1.Router)();
+route.use(auth_middleware_1.authMiddleware);
+route.post("/", (0, validation_middleware_1.validateDTO)(damage_report_dto_1.createReportSchema), damage_report_controller_1.reportCreate);
+route.get("/", damage_report_controller_1.getDamageReports);
+route.use(admin_middleware_1.adminMiddleware);
+route.patch("/:id", damage_report_controller_1.patchDamageReportStatus);
+exports.default = route;

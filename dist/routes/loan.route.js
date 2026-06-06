@@ -1,0 +1,18 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const auth_middleware_1 = require("../middlewares/auth.middleware");
+const validation_middleware_1 = require("../middlewares/validation.middleware");
+const loan_dto_1 = require("../dtos/loan.dto");
+const loan_controller_1 = require("../controllers/loan.controller");
+const admin_middleware_1 = require("../middlewares/admin.middleware");
+const route = (0, express_1.Router)();
+route.use(auth_middleware_1.authMiddleware);
+route.post("/", (0, validation_middleware_1.validateDTO)(loan_dto_1.loanSchema), loan_controller_1.createLoan);
+route.get("/", loan_controller_1.getLoans);
+route.get("/:loanId", loan_controller_1.getLoan);
+route.use(admin_middleware_1.adminMiddleware);
+route.patch("/accept/:loanId", loan_controller_1.acceptLoan);
+route.patch("/reject/:loanId", loan_controller_1.rejectLoan);
+route.patch("/return/:loanId", loan_controller_1.confirmReturn);
+exports.default = route;
