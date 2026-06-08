@@ -13,12 +13,12 @@ export const authMiddleware = (
 
     if (!authHeader) {
       logger.warn("Process failed authorization header is not found");
-      next(createError("failed", 401, "Token autentikasi dibutuhkan!"));
+      return next(createError("failed", 401, "Token autentikasi dibutuhkan!"));
     }
 
     if (!authHeader?.startsWith('Bearer ')) {
       logger.warn("Process failed invalid format auth header");
-      next(
+       return next(
         createError(
           "failed",
           401,
@@ -31,14 +31,13 @@ export const authMiddleware = (
 
     if (!bearerToken) {
       logger.warn("Process failed token is not found");
-      next(createError("failed", 401, "JWT token tidak ditemukan!"));
+      return next(createError("failed", 401, "JWT token tidak ditemukan!"));
     }
 
     const verifiedToken: any = verifyAccesToken(bearerToken as string);
 
     if (!verifiedToken || verifiedToken == null) {
-      logger.warn("Verify token unsuccesfully procesed");
-      next(
+      return next(
         createError("failed", 401, "Token tidak valid atau sudah kadaluwarsa"),
       );
     }
@@ -46,7 +45,7 @@ export const authMiddleware = (
     // @ts-ignore
     req.user = verifiedToken;
     logger.info(
-      `Verify token succesfully procesed welcome: ${verifiedToken?.username}`,
+      `Welcome: ${verifiedToken?.username} role: ${verifiedToken?.role}`,
     );
     next();
   } catch (err: any) {

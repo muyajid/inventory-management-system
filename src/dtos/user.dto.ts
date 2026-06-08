@@ -1,10 +1,20 @@
 import Joi, { ObjectSchema } from "joi";
 
-export type User = {
+export type UserRole = "user" | "admin";
+
+export type CreateUserReq = {
   username: string;
   email: string;
   phone: string;
-  role: "user" | "admin";
+  role: UserRole;
+};
+
+export type UserRes = {
+  id?: string,
+  username: string;
+  email?: string;
+  phone?: string;
+  role?: UserRole;
 };
 
 export const userSchema: ObjectSchema = Joi.object({

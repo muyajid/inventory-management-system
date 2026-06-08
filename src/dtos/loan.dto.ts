@@ -1,0 +1,98 @@
+import Joi from "joi";
+import { UserRes, UserRole } from "./user.dto";
+import { UnitStatus } from "./inventory.dtos";
+
+export type LoanStatusReq = "pending" | "dipinjam" | "dikembalikan" | "ditolak";
+export type LoanStatus =
+  | "pending"
+  | "dipinjam"
+  | "dikembalikan"
+  | "ditolak"
+  | "terlambat";
+
+export type LoanReq = {
+  userId: string;
+  role: UserRole;
+  unitId: string;
+  purpose: string;
+  borrowedDate: string;
+  returnDate: string;
+};
+type ItemData = {
+  name: string;
+  location?: string;
+  image?: string;
+};
+type UnitData = {
+  itemUnitCode: string;
+  status: UnitStatus;
+  item: ItemData;
+};
+export type LoanRes = {
+  id: string;
+  loanCode: string;
+  user: UserRes;
+  unit: UnitData;
+  borrowedDate: string;
+  returnDate: string;
+  status: LoanStatus;
+  rejectionReason?: string | null;
+};
+
+export type RejectLoanReq = {
+  reason: string;
+  loanId: string;
+};
+
+export type RejectLoanRes = {
+  id: string;
+  loanCode: string;
+  status: LoanStatus;
+  reason: string;
+};
+
+export type LoanDetailReq = {
+  loanId: string;
+  role: UserRole;
+};
+
+export type LoanDetailRes = {
+  id: string;
+  status: LoanStatus;
+  loanCode: string;
+  borrowedDate: string;
+  returnDate: string;
+  actualReturnDate: string; 
+  user?: UserRes;
+  purpose?: string; 
+  unit: UnitData;
+};
+
+export type ConfirmReturnRes = {
+  id: string,
+  loanCode: string,
+  returnedAt: string,
+};
+
+export const loanSchema = Joi.object({
+  unitId: Joi.string().required().messages({
+    "string.empty": "unitId tidak boleh kosong",
+    "any.required": "unitId wajib diisi",
+  }),
+  userId: Joi.string().messages({
+    "string.empty": "userId tidak boleh kosong"
+  }),
+  purpose: Joi.string().required().messages({
+    "string.empty": "purpose tidak boleh kosong",
+    "any.required": "purpose wajib diisi",
+  }),
+  borrowedDate: Joi.date().required().messages({
+    "date.base": "borrowedDate harus berupa tanggal",
+    "any.required": "borrowedDate wajib diisi",
+  }),
+
+  returnDate: Joi.date().required().messages({
+    "date.base": "returnDate harus berupa tanggal",
+    "any.required": "returnDate wajib diisi",
+  }),
+});
